@@ -6,7 +6,7 @@ local push = require("push")
 local SCREEN_WIDTH = 1280
 local SCREEN_HEIGHT = 720
 
-local VIRTUAL_WIDTH = 432
+VIRTUAL_WIDTH = 432
 VIRTUAL_HEIGHT = 243
 
 -- How fast the players move
@@ -16,13 +16,11 @@ local game_state
 
 local small_font, score_font
 local score_player1, score_player2
-local ball_position_x = VIRTUAL_WIDTH / 2 - 2
-local ball_position_y = VIRTUAL_HEIGHT / 2 - 2
 
 math.randomseed(os.time())
 
 local ball_speed_x, ball_speed_y
-local player1, player2
+local player1, player2, ball
 
 function love.load()
   -- Set window title
@@ -51,9 +49,7 @@ function love.load()
   --
   player1 = Paddle(10, 30, 5, 20)
   player2 = Paddle(VIRTUAL_WIDTH - 15, VIRTUAL_HEIGHT - 50, 5, 20)
-  ball_speed_x = math.random(2) == 1 and 100 or -100
-  ball_speed_y = math.random(-50, 50)
-  ball = Ball(VIRTUAL_WIDTH / 2 - 2, VIRTUAL_HEIGHT / 2 - 2, 4, ball_speed_x, ball_speed_y)
+  ball = Ball(VIRTUAL_WIDTH / 2 - 2, VIRTUAL_HEIGHT / 2 - 2, 4)
 end
 
 function love.keypressed(key)
@@ -61,11 +57,7 @@ function love.keypressed(key)
     love.event.quit()
   elseif key == "return" or key == "backspace" then
     game_state = "play"
-    -- Reset Ball Position
-    ball_position_x = VIRTUAL_WIDTH / 2 - 2
-    ball_position_y = VIRTUAL_HEIGHT / 2 - 2
-    ball_speed_x = math.random(2) == 1 and 100 or -100
-    ball_speed_y = math.random(-50, 50)
+    ball:reset()
   end
 end
 
@@ -105,6 +97,13 @@ function love.update(dt)
   end
 
   if game_state == "play" then
+    -- ball.speed_axis_y = math.random(-50, 50)
+    -- ball.speed_axis_x = math.random(2) == 1 and 100 or -100
+
+    if ball:collides(player1) or ball:collides(player2) then
+      ball.speed_axis_x = -ball.speed_axis_x
+    end
+
     ball:update(dt)
   end
 
