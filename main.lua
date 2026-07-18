@@ -21,7 +21,7 @@ local PADDLE_SPEED = 200
 local WINNING_SCORE = 3
 
 local game_state, serving_player, winning_player
-local small_font, score_font
+local score_font
 
 math.randomseed(os.time())
 local player1, player2, ball, player1_score, player2_score
@@ -37,8 +37,7 @@ function love.load()
   -- Screen Settings
   love.graphics.setDefaultFilter("nearest", "nearest")
 
-  -- Set up Fonts
-  small_font = love.graphics.newFont("font.ttf", 8)
+  -- Set up Font
   score_font = love.graphics.newFont("font.ttf", 32)
 
   push:setupScreen(VIRTUAL_WIDTH, VIRTUAL_HEIGHT, SCREEN_WIDTH, SCREEN_HEIGHT, {
@@ -84,10 +83,8 @@ end
 function love.draw()
   push:apply("start")
 
-  -- Hello world
-  -- love.graphics.printf("Hello pong!", 0, VIRTUAL_HEIGHT / 2 - 6, VIRTUAL_WIDTH, "center")
   if game_state == "done" then
-    love.graphics.setFont(small_font)
+    love.graphics.setFont(score_font)
     love.graphics.printf(
       "Player " .. tostring(winning_player) .. " wins!",
       0,
@@ -107,11 +104,10 @@ function love.draw()
     love.graphics.setFont(score_font)
     love.graphics.printf(player1_score, -30, 30, VIRTUAL_WIDTH, "center")
     love.graphics.printf(player2_score, 30, 30, VIRTUAL_WIDTH, "center")
+    player1:render()
+    player2:render()
+    ball:render()
   end
-
-  player1:render()
-  player2:render()
-  ball:render()
 
   push:apply("end")
 end
