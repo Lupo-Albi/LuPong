@@ -3,6 +3,12 @@ require("Paddle")
 require("Ball")
 local push = require("push")
 
+SOUNDS = {
+  ["paddle_hit"] = love.audio.newSource("sounds/paddle_hit.wav", "static"),
+  ["score"] = love.audio.newSource("sounds/score.wav", "static"),
+  ["wall_hit"] = love.audio.newSource("sounds/wall_hit.wav", "static"),
+}
+
 -- Screen and windows settings
 local SCREEN_WIDTH = 1280
 local SCREEN_HEIGHT = 720
@@ -19,6 +25,10 @@ local small_font, score_font
 
 math.randomseed(os.time())
 local player1, player2, ball, player1_score, player2_score
+
+function love.resize(w, h)
+  push:resize(w, h)
+end
 
 function love.load()
   -- Set window title
@@ -130,14 +140,17 @@ function love.update(dt)
     if ball:collides(player1) or ball:collides(player2) then
       ball.speed_axis_x = -ball.speed_axis_x
       ball.speed_axis_x = ball.speed_axis_x * 1.03 -- Increase speed when ball collides
+      SOUNDS["paddle_hit"]:play()
     end
 
     if ball.position_x < 0 then
+      SOUNDS["score"]:play()
       player2_score = player2_score + 1
       ball:reset()
       game_state = "serve"
       serving_player = 1
     elseif ball.position_x > VIRTUAL_WIDTH then
+      SOUNDS["score"]:play()
       player1_score = player1_score + 1
       ball:reset()
       game_state = "serve"

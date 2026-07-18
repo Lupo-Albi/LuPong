@@ -40,6 +40,7 @@ function Ball:update(dt)
   self.position_y = self.position_y + self.speed_axis_y * dt
 
   if self.position_y < 0 or self.position_y > VIRTUAL_HEIGHT - self.height then
+    SOUNDS["wall_hit"]:play()
     self.speed_axis_y = -self.speed_axis_y
     self.speed_axis_x = self.speed_axis_x * 1.03 -- Increase speed when ball collides
   end
