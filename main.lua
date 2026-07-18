@@ -1,26 +1,24 @@
+-- Imports
 require("Paddle")
 require("Ball")
-
 local push = require("push")
 
+-- Screen and windows settings
 local SCREEN_WIDTH = 1280
 local SCREEN_HEIGHT = 720
-
 VIRTUAL_WIDTH = 432
 VIRTUAL_HEIGHT = 243
 
+-- Game related CONST
 -- How fast the players move
 local PADDLE_SPEED = 200
+local WINNING_SCORE = 3
 
-local game_state
-
+local game_state, serving_player, winning_player
 local small_font, score_font
-local score_player1, score_player2
 
 math.randomseed(os.time())
-
-local ball_speed_x, ball_speed_y
-local player1, player2, ball
+local player1, player2, ball, player1_score, player2_score
 
 function love.load()
   -- Set window title
@@ -41,10 +39,11 @@ function love.load()
   })
 
   game_state = "start"
+  serving_player = 0
 
   -- Initial Score
-  score_player1 = 0
-  score_player2 = 0
+  player1_score = 0
+  player2_score = 0
 
   --
   player1 = Paddle(10, 30, 5, 20)
@@ -56,8 +55,19 @@ function love.keypressed(key)
   if key == "escape" then
     love.event.quit()
   elseif key == "return" or key == "backspace" then
+    if game_state == "serve" then
+      if serving_player == 1 then
+        ball.speed_axis_x = -100
+      else
+        ball.speed_axis_x = 100
+      end
+    end
+
+    if game_state == "start" then
+      ball:reset()
+    end
+
     game_state = "play"
-    ball:reset()
   end
 end
 
@@ -66,11 +76,28 @@ function love.draw()
 
   -- Hello world
   -- love.graphics.printf("Hello pong!", 0, VIRTUAL_HEIGHT / 2 - 6, VIRTUAL_WIDTH, "center")
-
-  -- Score
-  love.graphics.setFont(score_font)
-  love.graphics.printf(score_player1, -30, 30, VIRTUAL_WIDTH, "center")
-  love.graphics.printf(score_player2, 30, 30, VIRTUAL_WIDTH, "center")
+  if game_state == "done" then
+    love.graphics.setFont(small_font)
+    love.graphics.printf(
+      "Player " .. tostring(winning_player) .. " wins!",
+      0,
+      VIRTUAL_HEIGHT / 2 - 20,
+      VIRTUAL_WIDTH,
+      "center"
+    )
+    love.graphics.printf(
+      "Press enter to restart",
+      0,
+      VIRTUAL_HEIGHT / 2 + 20,
+      VIRTUAL_WIDTH,
+      "center"
+    )
+  else
+    -- Score
+    love.graphics.setFont(score_font)
+    love.graphics.printf(player1_score, -30, 30, VIRTUAL_WIDTH, "center")
+    love.graphics.printf(player2_score, 30, 30, VIRTUAL_WIDTH, "center")
+  end
 
   player1:render()
   player2:render()
@@ -102,9 +129,31 @@ function love.update(dt)
 
     if ball:collides(player1) or ball:collides(player2) then
       ball.speed_axis_x = -ball.speed_axis_x
+      ball.speed_axis_x = ball.speed_axis_x * 1.03 -- Increase speed when ball collides
+    end
+
+    if ball.position_x < 0 then
+      player2_score = player2_score + 1
+      ball:reset()
+      game_state = "serve"
+      serving_player = 1
+    elseif ball.position_x > VIRTUAL_WIDTH then
+      player1_score = player1_score + 1
+      ball:reset()
+      game_state = "serve"
+      serving_player = 2
+    end
+
+    if player1_score >= WINNING_SCORE or player2_score >= WINNING_SCORE then
+      winning_player = player1_score == WINNING_SCORE and 1 or 2
+      game_state = "done"
     end
 
     ball:update(dt)
+  elseif game_state == "done" then
+    ball:reset()
+    player1_score = 0
+    player2_score = 0
   end
 
   player1:update(dt)

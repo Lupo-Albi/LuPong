@@ -41,6 +41,7 @@ function Ball:update(dt)
 
   if self.position_y < 0 or self.position_y > VIRTUAL_HEIGHT - self.height then
     self.speed_axis_y = -self.speed_axis_y
+    self.speed_axis_x = self.speed_axis_x * 1.03 -- Increase speed when ball collides
   end
 end
 
